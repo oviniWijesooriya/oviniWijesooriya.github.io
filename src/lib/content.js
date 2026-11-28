@@ -44,6 +44,8 @@ function groupPhotos(images, thumbs) {
 const named = (key) => (key.startsWith('drive:') ? (p) => p.name.includes(`-${key.slice(6)}.`) : (p) => p.name === key)
 
 function withCover(item, photos = []) {
+  // a cover starting with "/" is an image from public/, such as a drawn project cover
+  if (item.cover?.startsWith('/')) return { ...item, photos, coverThumb: item.cover }
   const chosen = (item.cover && photos.find(named(item.cover))) || photos[0]
   return { ...item, photos, cover: chosen?.src || '', coverThumb: chosen?.thumb || '', coverPosition: chosen?.position }
 }

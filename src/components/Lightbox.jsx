@@ -63,7 +63,7 @@ export default function Lightbox({ photos, index, title, onClose, onChange }) {
             <img
               key={photo.src}
               src={photo.src}
-              alt={`${title}, photo ${index + 1} of ${total}`}
+              alt={photo.alt || `${title}, photo ${index + 1} of ${total}`}
               draggable="false"
               style={pull ? { transform: `translateX(${pull}px)` } : undefined}
             />

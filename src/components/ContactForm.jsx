@@ -2,11 +2,15 @@
 // messages are handed to FormSubmit (formsubmit.co), which emails them to the address in
 // Contact details. The first message to a new address makes FormSubmit send an activation link there;
 // nothing is delivered until it has been clicked.
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { contact } from '../data'
 import SmartLink from './SmartLink'
 
 const BLANK = { name: '', email: '', message: '', _honey: '' }
+// Spam filters. FormSubmit silently drops a message containing a blacklisted phrase, so list only phrases no real visitor would write.
+const BLACKLIST = 'seo services, backlinks, rank your website, online casino, viagra, crypto investment'
+const MAX_LINKS = 2
+const MIN_FILL_MS = 3000
 const short = (url = '') => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 
 export default function ContactForm({ s }) {
@@ -15,18 +19,22 @@ export default function ContactForm({ s }) {
   const [topic, setTopic] = useState('')
   const [state, setState] = useState('idle') // idle | sending | sent | failed
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
+  const openedAt = useRef(Date.now())
   const subject = `Website message${topic ? `: ${topic}` : ''} from ${form.name.trim()}`
 
   const send = async (e) => {
     e.preventDefault()
     // only a script fills in the hidden box
     if (form._honey) return setState('sent')
+    // Nobody types a message this fast. Show the failure, so a real visitor can simply try again.
+    if (Date.now() - openedAt.current < MIN_FILL_MS) return setState('failed')
+    if ((form.message.match(/https?:\/\/|www\./gi) || []).length > MAX_LINKS) return setState('links')
     setState('sending')
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(contact.email)}`, {
+      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(contact.formId || contact.email)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name: form.name.trim(), email: form.email.trim(), ...(topic ? { topic } : {}), message: form.message.trim(), _subject: subject, _template: 'table' }),
+        body: JSON.stringify({ name: form.name.trim(), email: form.email.trim(), ...(topic ? { topic } : {}), message: form.message.trim(), _subject: subject, _template: 'table', _honey: form._honey, _blacklist: BLACKLIST }),
         signal: AbortSignal.timeout(20000),
       })
       const result = await response.json()
@@ -95,6 +103,12 @@ export default function ContactForm({ s }) {
               <span>Message</span>
               <textarea required name="message" rows={6} maxLength={4000} value={form.message} onChange={set('message')} />
             </label>
+
+            {state === 'links' && (
+              <p className="contact-error" role="alert">
+                Please keep it to {MAX_LINKS} links at most, then send again.
+              </p>
+            )}
 
             <input className="contact-honey" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form._honey} onChange={set('_honey')} />
 

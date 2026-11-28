@@ -33,6 +33,7 @@
   ],
   "contact": {
     "email": "parindya2109@gmail.com",
+    "formId": "",
     "phone": "+94 777 43 4769",
     "phoneHref": "tel:+94777434769",
     "linkedin": "https://www.linkedin.com/in/ovini-wijesooriya",
@@ -198,13 +199,13 @@
               "title": "MealBridge.lk",
               "tag": "Food redistribution · Live",
               "href": "https://mealbridge.lk",
-              "image": "/projects/mealbridge.jpg",
               "bg": "#DCE5D3",
               "text": "A real-time food redistribution platform with an environmental impact tracking tool, built to reduce food waste and support food security in Sri Lanka."
             },
             {
-              "title": "ADDIE-based mHealth app",
+              "title": "VitalU: ADDIE-based mHealth app",
               "tag": "Final-year research · mHealth",
+              "href": "https://vitalu.madhushan.me",
               "badge": "Gold Medal winner",
               "bg": "#E6DDF0",
               "text": "A personalised mobile health platform with recommendations, dietary tracking and validated health assessment tools, supporting healthier choices and cardiometabolic health among undergraduates."

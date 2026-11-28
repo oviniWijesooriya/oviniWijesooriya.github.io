@@ -55,7 +55,7 @@ for (const e of events) {
 }
 for (const p of posts) {
   p.images = photosIn(`posts/photos/${p.slug}`, p.cover)
-  p.image = p.images[0] || events.find((e) => e.slug === p.event)?.image
+  p.image = (p.cover.startsWith('/') && p.cover) || p.images[0] || events.find((e) => e.slug === p.event)?.image
 }
 
 /** The date a file or folder last changed, from git. Undefined when git cannot say. */
