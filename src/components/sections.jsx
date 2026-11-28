@@ -195,6 +195,7 @@ function Projects({ s }) {
       <div className="project-grid">
         {list(s.items).map((p, i) => (
           <article key={i} className={`project ${i % 2 === 0 ? 'project-green' : 'project-gold'}`}>
+            {p.image && <img className="project-shot" src={p.image} alt={`Screenshot of ${p.title}`} width="1200" height="750" loading="lazy" decoding="async" />}
             <p className="project-tag">{p.tag}</p>
             <h3>{p.title}</h3>
             <p>{p.text}</p>

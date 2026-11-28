@@ -185,8 +185,8 @@
           "title": "About",
           "lede": "I'm an ambitious, enthusiastic person who thrives in dynamic, challenging environments. I adapt fast, love to learn, and stay calm under pressure.",
           "body": "From food-quality labs to conference stages, I bring strong communication and leadership to every team I join, whether I'm presenting research, running events with AIESEC, or writing for a media society.",
-          "photo": "aiesec-perabeats-2025/drive:okMzgT",
-          "focus": ""
+          "photo": "iaas-national-summit/drive:SDVRyq",
+          "focus": "top"
         },
         {
           "id": "projects",
@@ -198,6 +198,7 @@
               "title": "MealBridge.lk",
               "tag": "Food redistribution · Live",
               "href": "https://mealbridge.lk",
+              "image": "/projects/mealbridge.jpg",
               "bg": "#DCE5D3",
               "text": "A real-time food redistribution platform with an environmental impact tracking tool, built to reduce food waste and support food security in Sri Lanka."
             },
