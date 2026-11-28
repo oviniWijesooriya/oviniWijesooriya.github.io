@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { events, findPhoto, getEvent, getPost, photoPosition, posts } from '../lib/content'
 import site from '../data'
-import { EducationSteps, ExperienceTabs, SkillLabel } from './AboutSections'
+import { EducationSteps, ExperienceTabs, SkillBoard } from './AboutSections'
 import AwardSlider from './AwardSlider'
 import { EventCard } from './Cards'
 import ContactForm from './ContactForm'
@@ -224,10 +224,9 @@ const Timeline = ({ s }) => (
   </Block>
 )
 
-// the heading is printed on the label itself
 const Skills = ({ s }) => (
   <section id={s.id} className="container block" aria-labelledby={s.heading ? `${s.id}-h` : undefined}>
-    <SkillLabel id={s.id} heading={s.heading} groups={list(s.groups)} />
+    <SkillBoard id={s.id} heading={s.heading} groups={list(s.groups)} />
   </section>
 )
 

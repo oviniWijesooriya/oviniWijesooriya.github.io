@@ -1,4 +1,4 @@
-// Experience as tabs, education as a staircase and skills as a food label.
+// Experience as tabs, education as a staircase and skills in a spotlight.
 // Fields for all three are in admin/schema.js.
 import { useEffect, useRef, useState } from 'react'
 
@@ -92,51 +92,166 @@ export function EducationSteps({ items }) {
   )
 }
 
-/** "English · Fluent" is shown as a name with its value at the far end of the row. */
-function LabelRow({ text }) {
-  const [name, ...value] = text.split(' · ')
+// languages are also written in their own script
+const OWN_NAME = { Sinhala: ['සිංහල', 'si'], Tamil: ['தமிழ்', 'ta'] }
+
+// a round mark with a scalloped edge, like a quality seal on food packaging
+const SCALLOPS = Array.from({ length: 14 }, (_, i) => {
+  const a = (i / 14) * Math.PI * 2
+  return [32 + 25 * Math.cos(a), 32 + 25 * Math.sin(a)]
+})
+
+const Seal = () => (
+  <svg className="kit-seal" viewBox="0 0 64 64" aria-hidden="true">
+    {SCALLOPS.map(([x, y], i) => (
+      <circle key={i} cx={x} cy={y} r="6.4" />
+    ))}
+    <circle cx="32" cy="32" r="26" />
+    <path d="M21 33l8 8 15-17" />
+  </svg>
+)
+
+/** "English · Fluent" is a name with a level; an entry without a level is a certificate. */
+function KitGroup({ group }) {
+  const rows = group.items.map((item) => item.split(' · '))
+  const levels = rows.some((r) => r.length > 1)
   return (
-    <li>
-      <span>{name}</span>
-      {value.length > 0 && <strong>{value.join(' · ')}</strong>}
-    </li>
+    <div className={levels ? 'kit-levels' : 'kit-seals'}>
+      <h3>{group.label}</h3>
+      <ul>
+        {rows.map(([name, ...value], i) => {
+          if (!levels) {
+            return (
+              <li key={i}>
+                <Seal />
+                <span>{name}</span>
+              </li>
+            )
+          }
+          const [own, lang] = OWN_NAME[name] || [name]
+          return (
+            <li key={i}>
+              <strong lang={lang}>{own}</strong>
+              <span>{[own !== name && name, value.join(' · ')].filter(Boolean).join(', ')}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }
 
-/** Skills read like the ingredients on a food label, with the other groups as its rows. */
-export function SkillLabel({ id, heading, groups }) {
-  const lines = groups.filter((g) => g.display === 'chips' && g.items?.length)
-  const tables = groups.filter((g) => g.display !== 'chips' && g.items?.length)
+// Line drawings for the skills. The first pattern found in a skill's name picks its drawing,
+// so skills added in the dashboard get one too, or the leaf if nothing fits.
+const SKILL_ICONS = [
+  // microphone
+  [/speak|present|speech/i, 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7'],
+  // megaphone
+  [/relation|network|outreach/i, 'M3 10v4h4l10 5V5L7 10zM7 14l1.5 6h3L10 15.5M20 9.5a4 4 0 0 1 0 5'],
+  // stacked sheets
+  [/multi|task|time/i, 'M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5'],
+  // two speech bubbles
+  [/communicat|writing|language/i, 'M3 4h12v9H8l-4 3.5V13H3zM18 9h3v8h-1v3.5L16 17h-6v-1'],
+  // rising chart
+  [/market|social|analy|data|research/i, 'M4 3v17h17M7 15l4-4 3 3 6-7M15.5 7H20v4.5'],
+  // laptop
+  [/computer|digital|software|\bIT\b/i, 'M5 5h14v11H5zM2.5 19h19M10 9l-2 1.5L10 12M14 9l2 1.5-2 1.5'],
+  // clipboard with ticks
+  [/project|manag|plan|organi|lead/i, 'M9 4H5v17h14V4h-4M9 2.5h6V6H9zM8 11l1.5 1.5L12 10M14 11.5h2.5M8 16l1.5 1.5L12 15M14 16.5h2.5'],
+]
+const LEAF = 'M5 19C4 10 10 4 20 4c0 10-6 16-15 15zM5 19l9-9'
+
+const SkillIcon = ({ name }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    {/* pathLength lets the stylesheet draw the line from start to end */}
+    <path d={SKILL_ICONS.find(([pattern]) => pattern.test(name))?.[1] || LEAF} pathLength="1" />
+  </svg>
+)
+
+/**
+ * One skill at a time in large, its drawing traced beside it, with every skill listed underneath.
+ * It moves on by itself while on screen; it waits under the mouse or keyboard, and can be paused.
+ */
+function SkillStage({ group }) {
+  const box = useRef(null)
+  const [chosen, setChosen] = useState(0)
+  const [seen, setSeen] = useState(false)
+  const [hover, setHover] = useState(false)
+  const [focus, setFocus] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const n = group.items.length
+  const active = Math.min(chosen, n - 1)
+  const auto = n > 1 && !reduced
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.35 })
+    observer.observe(box.current)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <div className="label">
+    <div
+      ref={box}
+      className={`skill-stage ${!seen || hover || focus || paused ? 'is-held' : ''}`}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      onFocus={(e) => setFocus(e.target.matches(':focus-visible'))}
+      onBlur={() => setFocus(false)}
+    >
+      {/* only a picture of what the buttons below already say */}
+      <div className="skill-show" aria-hidden="true" key={active}>
+        <p>{group.items[active]}</p>
+        <SkillIcon name={group.items[active]} />
+      </div>
+
+      <ul className="skill-picks" aria-label={group.label}>
+        {group.items.map((item, i) => (
+          <li key={i}>
+            <button type="button" aria-pressed={i === active} onClick={() => setChosen(i)}>
+              {item}
+              {auto && i === active && <i className="skill-run" onAnimationEnd={() => setChosen((active + 1) % n)} />}
+            </button>
+          </li>
+        ))}
+        {auto && (
+          <li className="skill-pause">
+            <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play the skills' : 'Pause the skills'}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={paused ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14'} />
+              </svg>
+            </button>
+          </li>
+        )}
+      </ul>
+    </div>
+  )
+}
+
+/** A spotlight on the skills, with certificates and languages underneath. */
+export function SkillBoard({ id, heading, groups }) {
+  const walls = groups.filter((g) => g.display === 'chips' && g.items?.length)
+  const others = groups.filter((g) => g.display !== 'chips' && g.items?.length)
+  return (
+    <div className="kit">
       {heading && (
-        <h2 id={`${id}-h`} className="label-title">
+        <h2 id={`${id}-h`} className="section-title">
           {heading}
         </h2>
       )}
 
-      {lines.map((group, i) => (
-        <div key={i} className="label-line">
-          <h3>{group.label}</h3>
-          <ul>
-            {group.items.map((item, j) => (
-              <li key={j}>{item}</li>
-            ))}
-          </ul>
+      {walls.map((group, i) => (
+        <div key={i} className="skill-group">
+          {/* the section heading already names a single group */}
+          {walls.length > 1 && <h3>{group.label}</h3>}
+          <SkillStage group={group} />
         </div>
       ))}
 
-      {tables.length > 0 && (
-        <div className="label-tables">
-          {tables.map((group, i) => (
-            <div key={i}>
-              <h3>{group.label}</h3>
-              <ul>
-                {group.items.map((item, j) => (
-                  <LabelRow key={j} text={item} />
-                ))}
-              </ul>
-            </div>
+      {others.length > 0 && (
+        <div className="kit-foot">
+          {others.map((group, i) => (
+            <KitGroup key={i} group={group} />
           ))}
         </div>
       )}

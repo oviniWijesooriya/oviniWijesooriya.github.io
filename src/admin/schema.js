@@ -55,9 +55,9 @@ export const SECTION_TYPES = {
   timeline: { icon: 'clock', about: 'A staircase of study, oldest step on the left.', label: 'Steps (education)', fields: [heading, objects('items', 'Entries, newest first', [text('when', 'When'), text('title', 'Title'), text('place', 'Place'), bool('current', 'Current')])] },
   skills: {
     icon: 'list',
-    about: 'Skills, certificates and languages, laid out like a food label.',
-    label: 'Skills label',
-    fields: [heading, objects('groups', 'Groups', [text('label', 'Group title'), select('display', 'Show as', [['chips', 'One running line'], ['list', 'Rows (put  \u00b7  before a level)']]), strings('items', 'Entries')])],
+    about: 'Skills shown one at a time in large, with certificates and languages underneath.',
+    label: 'Skills',
+    fields: [heading, objects('groups', 'Groups', [text('label', 'Group title'), select('display', 'Show as', [['chips', 'Spotlight (one at a time)'], ['list', 'Seals, or large names (put  \u00b7  before a level)']]), strings('items', 'Entries')])],
   },
 }
 
