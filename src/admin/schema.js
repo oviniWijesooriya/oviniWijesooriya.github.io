@@ -34,7 +34,7 @@ export const SECTION_TYPES = {
       text('tagFoot', 'Gold tag: small print'),
     ],
   },
-  intro: { icon: 'user', about: 'Page title with two paragraphs beside the portrait.', label: 'Introduction with portrait', fields: [text('title', 'Page title'), area('lede', 'First paragraph'), area('body', 'Second paragraph'), bool('hidePhoto', 'Hide the portrait')] },
+  intro: { icon: 'user', about: 'Page title with two paragraphs beside the portrait.', label: 'Introduction with portrait', fields: [text('title', 'Page title'), area('lede', 'First paragraph'), area('body', 'Second paragraph'), photo('photo', 'Portrait (empty uses the home page portrait)'), focus, bool('hidePhoto', 'Hide the portrait')] },
   text: { icon: 'text', about: 'A heading with free text, lists and links.', label: 'Text', fields: [heading, area('body', 'Text (Markdown: **bold**, - lists, [links](https://…))', { rows: 8 })] },
   cards: { icon: 'cards', about: 'A row of cards, each with a title, text and link.', label: 'Cards', fields: [heading, objects('items', 'Cards', [text('title', 'Title'), area('text', 'Text'), text('href', 'Link address (optional)'), text('linkLabel', 'Link text')])] },
   list: { icon: 'list', about: 'A heading with short lines underneath.', label: 'Simple list', fields: [heading, strings('items', 'Lines')] },

@@ -1,7 +1,7 @@
 // One component per section type. Which sections a page has, their order and their text all come from
 // content/site.json, which is edited in the dashboard. Field definitions are in admin/schema.js.
 import { useState } from 'react'
-import { events, getEvent, getPost, posts } from '../lib/content'
+import { events, findPhoto, getEvent, getPost, photoPosition, posts } from '../lib/content'
 import site from '../data'
 import { EducationSteps, ExperienceTabs, SkillLabel } from './AboutSections'
 import AwardSlider from './AwardSlider'
@@ -99,6 +99,8 @@ function Hero({ s, next }) {
 }
 
 function Intro({ s }) {
+  // Falls back to the home portrait if no photo is picked, or the picked one has been removed.
+  const photo = findPhoto(s.photo)
   return (
     <header id={s.id} className="container page-head page-head-split">
       <span className="hero-orb" aria-hidden="true" />
@@ -107,7 +109,7 @@ function Intro({ s }) {
         <p className="page-lede">{s.lede}</p>
         <p className="page-body">{s.body}</p>
       </div>
-      {!s.hidePhoto && <img className="about-photo" src="/ovini.jpg" alt={site.brand} width="800" height="1000" />}
+      {!s.hidePhoto && <img className="about-photo" src={photo?.src || '/ovini.jpg'} style={photo && { objectPosition: photoPosition(photo, s.focus) }} alt={site.brand} width="800" height="1000" />}
     </header>
   )
 }
